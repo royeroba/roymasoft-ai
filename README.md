@@ -1,13 +1,13 @@
 # roymasoft-ai
 
-Plugin de Claude Code con mi forma de trabajar: reglas, 27 skills, hooks de seguridad y un agente revisor. Incluye memoria entre sesiones con Engram y exploración de código con CodeGraph.
+Plugin de Claude Code con mi forma de trabajar: reglas, 28 skills, hooks de seguridad y un agente revisor. Incluye memoria entre sesiones con Engram y exploración de código con CodeGraph.
 
-Versión actual: 0.20.0 (ver `.claude-plugin/plugin.json`). Licencia: MIT.
+Versión actual: 0.21.0 (ver `.claude-plugin/plugin.json`). Licencia: MIT.
 
 ## Qué incluye
 
 - **Reglas de trabajo** que se inyectan en cada sesión: investigar sin editar, clasificar el cambio, probar con evidencia y cerrar con el riesgo (`rules/`).
-- **27 skills** (todas terminan en `-roy`): desde recibir un ticket hasta abrir el PR, más guías de ingeniería, diseño y mantenimiento.
+- **28 skills** (todas terminan en `-roy`): desde recibir un ticket hasta abrir el PR, más guías de ingeniería, diseño y mantenimiento.
 - **Hooks** que piden tu confirmación en lo delicado: commits, secretos y editar sin investigar antes.
 - **Agente `reviewer`**: revisión fresca, sin el contexto de la conversación, que devuelve PASS o FAIL.
 - **Engram** (memoria) y **CodeGraph** (mapa del código), que el plugin instala y cablea solo.
@@ -42,7 +42,7 @@ Reinicia Claude Code. En la primera sesión `hooks/bootstrap.mjs` instala y cabl
 | [docs/skills.md](docs/skills.md) | Qué hace cada skill, cuándo usarla y cuándo no |
 | [docs/diseno-flujos.md](docs/diseno-flujos.md) | Diseño interno de los flujos (para quien mantiene el plugin) |
 
-## Skills (27, todas `-roy`)
+## Skills (28, todas `-roy`)
 
 | Grupo | Skills |
 |---|---|
@@ -51,7 +51,7 @@ Reinicia Claude Code. En la primera sesión `hooks/bootstrap.mjs` instala y cabl
 | Ingeniería | `testing-roy`, `security-roy`, `typescript-roy`, `database-roy`, `frontend-roy`, `backend-roy`, `performance-roy`, `docker-ci-roy`, `seo-roy` (SEO técnico de sitios públicos en Nuxt) |
 | Diseño e investigación | `design-review-roy` (crítica de un diseño o de la página construida), `user-research-roy` (planear y sintetizar investigación con usuarios) |
 | Mantenimiento y docs | `tech-debt-roy` (auditoría de deuda con prioridad), `write-docs-roy` (README, API, runbooks), `standup-roy` (daily desde git y Jira) |
-| Estilos y meta | `css-styling-roy`, `create-skill-roy`, `update-plugin-roy` (revisa y aplica actualizaciones del plugin) |
+| Estilos y meta | `css-styling-roy`, `create-skill-roy`, `update-plugin-roy` (revisa y aplica actualizaciones del plugin), `update-references-roy` (novedades de los repos de referencia, solo lectura) |
 
 Cada skill de ingeniería es un despachador corto con `references/` (fuentes oficiales, con fecha de verificación) y un `checklist.md`. El detalle de cada una está en [docs/skills.md](docs/skills.md).
 
@@ -71,7 +71,7 @@ Las reglas juntas no pasan de 9.000 caracteres (lo exige `scripts/validate-skill
 ```
 .claude-plugin/   plugin.json y marketplace.json
 .github/          CODEOWNERS y el flujo de CI (validate.yml)
-skills/           las 27 skills (+ _shared/ con conectores y verificación comunes)
+skills/           las 28 skills (+ _shared/ con conectores y verificación comunes)
 agents/           reviewer (revisión fresca de regresiones)
 hooks/            hooks.json y scripts
 rules/            reglas inyectadas en cada sesión
@@ -91,7 +91,7 @@ docs/             manuales de uso y diseño de los flujos
 
 ```bash
 claude plugin validate .
-node scripts/validate-skills.mjs --expect-evals 35
+node scripts/validate-skills.mjs --expect-evals 37
 node scripts/test-secrets-hook.mjs
 ```
 

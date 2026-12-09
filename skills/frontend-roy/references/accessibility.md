@@ -1,6 +1,6 @@
 # Accessibility
 
-Last verified: 2026-10-06
+Last verified: 2026-12-09
 
 ## WCAG 2.2 in short
 
@@ -38,9 +38,9 @@ Source: https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
 
 Automated tools cannot judge accessibility alone, so audit in this order and say which steps you could not do:
 
-1. **Automated scan** of the rendered page, if the repo already has a checker; read its findings, do not trust a clean result as proof.
+1. **Automated scan** of the rendered page (see "Automated tools"); read its findings, do not trust a clean result as proof.
 2. **Keyboard only:** tab through everything. Every control is reachable and operable, the focus order follows the visual order, the focus is always visible, nothing traps it (modals included) and Escape closes what opened.
-3. **Contrast:** measure the real colors, do not eyeball them.
+3. **Contrast:** measure the real colors, do not eyeball them. Also check forced-colors (Windows High Contrast) mode, `prefers-reduced-motion`, and that the focus ring shows on every background.
 4. **Zoom and text size:** zoom to 200% and enlarge the text; nothing is cut off or overlaps.
 5. **Names and structure:** headings in order, landmarks, every control and image with a name or alt text, every field with a label.
 6. **Screen reader:** needs a real one (NVDA, VoiceOver); if unavailable, list the flows still to test.
@@ -51,12 +51,31 @@ Source: https://www.w3.org/WAI/test-evaluate/preliminary/
 
 - Contrast: 4.5:1 for normal text, 3:1 for large text (1.4.3).
 - Text resizes to 200% without loss of content or function (1.4.4), and content reflows at a 320 CSS pixel width without two-dimensional scrolling (1.4.10).
+- UI components and state indicators: 3:1 against adjacent colors (1.4.11).
 - Target size: at least 24 by 24 CSS pixels, with the criterion's exceptions (2.5.8). 44 by 44 is the AAA criterion (2.5.5), not a requirement for AA.
 
 Source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
 Source: https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html
 Source: https://www.w3.org/WAI/WCAG22/Understanding/reflow.html
 Source: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+Source: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+
+## Automated tools
+
+Use the checker the repo already has. If there is none, run axe-core against the running app and pin the version (check `npm view @axe-core/cli version` first, never `@latest` in a shared script): `npx --yes @axe-core/cli@<version> http://localhost:3000 --exit`. pa11y (`npx --yes pa11y@<version> <url>`) adds HTML_CodeSniffer rules. Confirm each finding in the browser before reporting it, and never report a clean scan as conformance: tools do not prove keyboard or screen reader behavior.
+
+Source: https://github.com/dequelabs/axe-core-npm
+Source: https://github.com/pa11y/pa11y
+
+## Red flags to grep for
+
+- Clickable `div` or `span` without role, `tabindex` and key handlers; `outline: none` without a replacement.
+- Color as the only signal of state; low contrast on hover, disabled and placeholder text.
+- Inputs without a label; icon-only buttons or links without an accessible name; meaningful images without `alt` (decorative ones need `alt=""`).
+- Skipped heading levels; modals that do not trap focus or restore it on close; dynamic updates with no live region.
+- Autoplaying audio or video without controls.
+
+Source: https://www.w3.org/WAI/WCAG22/quickref/
 
 ## Findings report (plugin format)
 

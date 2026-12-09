@@ -172,6 +172,12 @@ Todas terminan en `-roy`. Las que escriben fuera del repo (Jira, Git remoto) pid
 - **Cuándo no:** otros plugins (solo gestiona `roymasoft-ai`) ni publicar una versión nueva. Más detalle en [actualizacion.md](actualizacion.md).
 - **Ejemplo:** "¿hay una versión nueva del plugin?".
 
+### `update-references-roy`
+- **Qué hace:** hace `git fetch` de los repos de referencia clonados (agent-skills, engram, fernando-skills, gentle-ai, i-have-adhd), cuenta lo que cambió y dice qué conviene adoptar y qué no, con el motivo. Solo lectura: no hace pull ni toca el plugin.
+- **Cuándo usarla:** "revisa los repos de referencia" o "qué cambió en agent-skills".
+- **Cuándo no:** para actualizar el plugin (eso es `update-plugin-roy`) ni para portar un cambio: primero reporta y tú eliges.
+- **Ejemplo:** "¿hay novedades en los repos de referencia?".
+
 ### `create-skill-roy`
 - **Qué hace:** crea o revisa una skill del plugin, o decide si lo que pides debe ser una regla en lugar de una skill. Escribe el `SKILL.md` y lo valida.
 - **Cuándo usarla:** "crea una skill para X" o "revisa esta skill".

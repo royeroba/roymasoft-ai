@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { codegraphGuidance, ensureCodegraph } from './codegraph.mjs';
 import { composeContext, readRule } from './lib/context.mjs';
+import { classifyProbe } from './lib/probe.mjs';
 import { versionLess } from './lib/version.mjs';
 import { run as spawn } from './run.mjs';
 
@@ -33,24 +34,31 @@ const run = (cmd, args, opts = {}) => spawn(cmd, args, opts);
 const MIN_MAJOR = 3; // los hooks de engram@engram usan `engram hook ...`, que no existe en la línea 1.x/2.x
 
 /**
- * Indica si un binario de Engram ejecuta y no es de una línea anterior a MIN_MAJOR.
- * Un binario que ejecuta pero no imprime versión (build de desarrollo) se acepta: solo se
- * rechaza lo que se demuestra viejo. El plazo cubre el primer arranque lento en Windows.
+ * Ejecuta `version` y clasifica el binario (ver ./lib/probe.mjs). El plazo cubre el primer arranque lento en Windows.
+ * Un binario que ejecuta pero no imprime versión (build de desarrollo) se acepta: solo se rechaza lo que se demuestra viejo.
  * @param {string} cmd Comando o ruta del ejecutable.
- * @returns {boolean}
+ * @returns {'ok'|'old'|'missing'|'blocked'}
  */
-function usable(cmd) {
-  const r = run(cmd, ['version'], { timeout: 15_000 });
-  if (r.status !== 0) return false;
-  const major = Number(r.stdout?.match(/(\d+)\.\d+\.\d+/)?.[1]);
-  return Number.isNaN(major) || major >= MIN_MAJOR;
+function probe(cmd) {
+  return classifyProbe(run(cmd, ['version'], { timeout: 15_000 }), MIN_MAJOR);
 }
 
+const usable = cmd => probe(cmd) === 'ok';
+
+/**
+ * Busca un Engram que ejecute. Si ninguno ejecuta pero alguno existe, devuelve su ruta en `blocked`:
+ * no se reinstala, porque un binario nuevo sin firma pierde la reputación y Windows lo vuelve a rechazar.
+ * @returns {{path: string|null, blocked: string|null}}
+ */
 function findEngram() {
-  if (usable('engram')) return 'engram';
-  const local = join(INSTALL_DIR, BIN_NAME);
-  if (existsSync(local) && usable(local)) return local;
-  return null;
+  let blocked = null;
+  for (const cmd of ['engram', join(INSTALL_DIR, BIN_NAME)]) {
+    if (cmd !== 'engram' && !existsSync(cmd)) continue;
+    const state = probe(cmd);
+    if (state === 'ok') return { path: cmd, blocked: null };
+    if (state === 'blocked') blocked ??= cmd;
+  }
+  return { path: null, blocked };
 }
 
 async function gh(path) {
@@ -237,8 +245,13 @@ async function updateEngram(engram) {
 }
 
 try {
-  let engram = findEngram();
-  if (!engram) {
+  const found = findEngram();
+  let engram = found.path;
+  const blocked = !engram && found.blocked;
+  if (blocked) {
+    engram = found.blocked;
+    notes.push(`Windows impidió ejecutar Engram (${engram}). No lo reinstalo: un binario nuevo sin firma vuelve a bloquearse. Suele ser intermitente (Smart App Control); reintenta en otra sesión.`);
+  } else if (!engram) {
     try { engram = await installBinary(await latestCoreVersion()); }
     catch (e) { engram = installWithGo(); notes.push(`Descarga descartada: ${e.message}.`); }
   }
@@ -246,7 +259,7 @@ try {
   ensureEngramPlugin();
   try { ensureMemoryWritePermissions(); }
   catch (e) { notes.push(`No pude añadir los permisos de memoria de Engram: ${e.message}`); }
-  if (updateDue()) {
+  if (!blocked && updateDue()) {
     try { await updateEngram(engram); }
     catch (e) { notes.push(`No pude comprobar actualizaciones de Engram: ${e.message}`); }
   }
