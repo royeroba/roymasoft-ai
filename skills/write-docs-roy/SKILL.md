@@ -1,6 +1,6 @@
 ---
 name: write-docs-roy
-description: "Writes or updates project documentation in the repo, grounded in the real code: README, API reference, runbook, onboarding guide and architecture notes. Trigger: the user asks to 'write the README', 'document this', 'update the docs', 'write a runbook', 'onboarding guide', 'API docs', 'document this endpoint', or 'explain how to run this project'. It writes files in the repo only; it does not publish to Notion, Drive or Confluence."
+description: "Writes or updates project documentation in the repo, grounded in the real code: README, API reference, runbook, onboarding guide and architecture notes. Trigger: the user asks to 'write the README', 'document this', 'update the docs', 'write a runbook', 'onboarding guide', 'API docs', 'document this endpoint', 'explain how to run this project', or 'is this doc out of date'. It writes files in the repo only; it does not publish to Notion, Drive or Confluence."
 disable-model-invocation: false
 argument-hint: "what to document and for whom"
 ---
@@ -53,6 +53,21 @@ It fails because the reader cannot follow it and nothing can be checked.
 
 Check that every relative link and file path exists, that every command appears in the repo, and that every claim has a source in the code or from the user. Do not run the documented commands unless the user asks; if you did not run them, say so ("commands copied from `package.json`, not executed"). Show the diff and state what is still unverified.
 
+## Is this doc stale?
+
+When asked whether a doc still matches the code, decide from version control, not from how confident the doc sounds. Compare the last commit that touched the code with the last commit that touched the doc:
+
+```bash
+code=$(git log -1 --format=%H -- <code path>)
+doc=$(git log -1 --format=%H -- <doc path>)
+git merge-base --is-ancestor "$doc" "$code" && echo "stale: code changed after the doc"
+```
+
+- Doc commit is an ancestor of the code commit: **stale**. The same commit, or the code commit is an ancestor of the doc commit: **current**.
+- No commit for one of the paths, divergent branches, a rebase, or a shallow clone (`git rev-parse --is-shallow-repository` is `true`): say **can't tell**. Never report that as current.
+- Git only says which changed last, not that the text is wrong: read the doc against the code before correcting it.
+- When fixing a doc that has a change log, append a dated entry saying why; never rewrite earlier entries.
+
 ## If it fails
 
 If the code contradicts what the user said, show both and ask which is right. If a fact is missing, name the question that settles it. A shorter true doc beats a longer guess.
@@ -65,4 +80,5 @@ Source: https://diataxis.fr/
 - [ ] Every command, path, port and variable name comes from the repo
 - [ ] No secret value and no invented contact, SLA or owner
 - [ ] Links and file paths checked; what was not executed said
+- [ ] A doc whose freshness could not be determined is reported as "can't tell", not as current
 - [ ] Files left unstaged; nothing published elsewhere
