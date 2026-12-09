@@ -91,7 +91,7 @@ docs/             manuales de uso y diseño de los flujos
 
 ```bash
 claude plugin validate .
-node scripts/validate-skills.mjs --expect-evals 35
+node scripts/validate-skills.mjs --expect-evals 37
 node scripts/test-secrets-hook.mjs
 ```
 

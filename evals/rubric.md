@@ -109,4 +109,4 @@ claude plugin eval . --runs 1 --max-cost-usd <ceiling>                 # whole s
 claude plugin eval . --case "fires-implement-ticket-roy" --runs 1 --max-cost-usd 1   # one case
 ```
 
-Cases default to `runs: 1`; raise it with `--runs 3` for a release gate. A path target runs no no-plugin baseline; target the installed plugin by name (`roymasoft-ai@roymasoft`) to get the with/without delta. `node scripts/validate-skills.mjs --expect-evals 35` checks the layout and warns when a skill has no `fires-<skill>` case. When you add a skill, add its case and raise the expected count.
+Cases default to `runs: 1`; raise it with `--runs 3` for a release gate. A path target runs no no-plugin baseline; target the installed plugin by name (`roymasoft-ai@roymasoft`) to get the with/without delta. `node scripts/validate-skills.mjs --expect-evals 37` checks the layout and warns when a skill has no `fires-<skill>` case. When you add a skill, add its case and raise the expected count.
